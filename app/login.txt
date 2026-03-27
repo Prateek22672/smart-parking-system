@@ -1,0 +1,70 @@
+import * as React from "react";
+import * as WebBrowser from "expo-web-browser";
+import * as Google from "expo-auth-session/providers/google";
+import { GoogleAuthProvider, signInWithCredential } from "firebase/auth";
+import { auth } from "../firebaseConfig"; // Roommates in the 'app' folder
+import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { useRouter } from "expo-router";
+
+// Required to handle the redirect back from the browser to your app
+WebBrowser.maybeCompleteAuthSession();
+
+export default function Login() {
+  const router = useRouter();
+  const [loading, setLoading] = React.useState(false);
+
+const [request, response, promptAsync] = Google.useAuthRequest({
+  iosClientId: "286522373473-agu8sh2u0s2fhecg3fe7536qua32bm46.apps.googleusercontent.com",
+  androidClientId: "286522373473-e9aaro5t04paikq22fkhv4hkhhl2qsdm.apps.googleusercontent.com",
+});
+
+
+
+  // 🔄 AUTH TRIGGER: Listen for the Google response
+  React.useEffect(() => {
+    if (response?.type === "success") {
+      const { id_token } = response.params;
+      const credential = GoogleAuthProvider.credential(id_token);
+      
+      setLoading(true);
+      signInWithCredential(auth, credential)
+        .then((userCredential) => {
+          console.log("Welcome,", userCredential.user.displayName);
+          // RootLayout will see the 'user' change and move you to /(tabs)/dashboard
+        })
+        .catch((error) => {
+          console.error("Firebase Login Error:", error);
+          alert("Login failed. Check your network or Firebase settings.");
+        })
+        .finally(() => setLoading(false));
+    }
+  }, [response]);
+
+  return (
+    <View className="flex-1 bg-white justify-center px-8">
+      {/* Brand Header */}
+      <Text className="text-4xl font-switzerBold text-gray-900 mb-2">Study AI</Text>
+      <Text className="text-gray-500 font-switzerMedium mb-10">
+        Sign in to sync your personalized study plan.
+      </Text>
+
+      {/* Login Button */}
+      <TouchableOpacity 
+        disabled={!request || loading}
+        onPress={() => promptAsync() }
+        style={{ opacity: !request || loading ? 0.6 : 1 }}
+        className="flex-row items-center justify-center bg-gray-900 p-5 rounded-[24px] shadow-sm"
+      >
+        {loading ? (
+          <ActivityIndicator color="white" />
+        ) : (
+          <Text className="text-white font-switzerBold text-lg">Continue with Google</Text>
+        )}
+      </TouchableOpacity>
+
+      <Text className="text-center text-gray-400 mt-8 text-xs font-switzerRegular">
+        By continuing, you agree to our Terms of Service.
+      </Text>
+    </View>
+  );
+}

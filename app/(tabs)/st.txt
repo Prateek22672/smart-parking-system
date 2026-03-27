@@ -1,0 +1,102 @@
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { useState } from "react";
+
+type Product = {
+  name: string;
+  price: number;
+  inStock: boolean;
+};
+
+export default function Store() {
+  const [product, setProduct] = useState<Product>({
+    name: "Vivo Y100 5G",
+    price: 199.99,
+    inStock: true,
+  });
+
+  const [quantity, setQuantity] = useState<number>(0);
+
+  // Increase price
+  const increasePrice = () => {
+    setProduct((prev) => ({
+      ...prev,
+      price: prev.price + 10,
+    }));
+  };
+
+  // Toggle stock manually
+  const toggleStock = () => {
+    setProduct((prev) => {
+      const newStock = !prev.inStock;
+
+      if (!newStock) {
+        setQuantity(0);
+      }
+
+      return {
+        ...prev,
+        inStock: newStock,
+      };
+    });
+  };
+
+  // Increase quantity
+  const increaseQuantity = () => {
+    const newQuantity = quantity + 1;
+    setQuantity(newQuantity);
+
+    if (newQuantity > 5) {
+      setProduct((prev) => ({
+        ...prev,
+        inStock: false,
+      }));
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Prateek's Store</Text>
+
+      <Text>Product: {product.name}</Text>
+      <Text>Price: ${product.price.toFixed(2)}</Text>
+      <Text>
+        Stock: {product.inStock ? "Available ✅" : "Out of Stock ❌"}
+      </Text>
+      <Text>Quantity: {quantity}</Text>
+
+      <Pressable style={styles.button} onPress={increasePrice}>
+        <Text style={styles.buttonText}>Increase Price +$10</Text>
+      </Pressable>
+
+      <Pressable style={styles.button} onPress={toggleStock}>
+        <Text style={styles.buttonText}>Toggle Stock</Text>
+      </Pressable>
+
+      <Pressable style={styles.button} onPress={increaseQuantity}>
+        <Text style={styles.buttonText}>+ Quantity</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+  },
+  button: {
+    backgroundColor: "black",
+    padding: 12,
+    marginTop: 15,
+  },
+  buttonText: {
+    color: "white",
+    fontSize: 16,
+  },
+});
