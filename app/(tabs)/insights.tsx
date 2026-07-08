@@ -164,13 +164,20 @@ export default function Insights() {
   const { inCampus, distance } = useGeofence();
 
   useEffect(() => {
-    const unsub = onValue(ref(database, 'parking/slots'), (snap) => {
-      if (snap.exists()) {
-        const data = snap.val();
-        setSlots(Object.keys(data).map((key) => ({ id: key, ...data[key] })));
+    const unsub = onValue(
+      ref(database, 'parking/slots'),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.val();
+          setSlots(Object.keys(data).map((key) => ({ id: key, ...data[key] })));
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error('[Insights] Firebase read failed:', error);
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
     return () => unsub();
   }, []);
 

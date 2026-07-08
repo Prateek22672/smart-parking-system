@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { database } from '../../firebaseConfig';
+import { STORAGE_KEYS } from '../../hooks/useGeofence'; // shared keys
 
 interface Slot {
   id: string;
@@ -21,6 +22,15 @@ interface Slot {
   isOccupied: boolean;
   row: string;
 }
+
+// ─── Duration options shown to user at booking time ───────────────────────────
+const DURATION_OPTIONS: { label: string; minutes: number }[] = [
+  { label: '30 min',  minutes: 30  },
+  { label: '1 hour',  minutes: 60  },
+  { label: '2 hours', minutes: 120 },
+  { label: '3 hours', minutes: 180 },
+  { label: 'All day', minutes: 480 },
+];
 
 /* ── Fade-in ─────────────────────────────────────────────── */
 const FadeIn = ({ delay = 0, children }: { delay?: number; children: React.ReactNode }) => {
@@ -52,7 +62,6 @@ const SlotTile = ({
     onPress();
   };
 
-  // Extract display label: "CP-A1" → "A1"
   const parts = slot.id.split('-');
   const displayLabel = parts.length >= 2 ? parts.slice(1).join('') : slot.id;
 
@@ -90,69 +99,186 @@ const SlotTile = ({
   );
 };
 
+/* ── Duration picker sheet ───────────────────────────────── */
+const DurationPicker = ({
+  visible,
+  slotId,
+  onConfirm,
+  onCancel,
+}: {
+  visible: boolean;
+  slotId: string;
+  onConfirm: (minutes: number) => void;
+  onCancel: () => void;
+}) => {
+  const translateY = useRef(new Animated.Value(300)).current;
+
+  useEffect(() => {
+    Animated.spring(translateY, {
+      toValue: visible ? 0 : 300,
+      friction: 8,
+      tension: 100,
+      useNativeDriver: true,
+    }).start();
+  }, [visible]);
+
+  if (!visible) return null;
+
+  return (
+    <View style={{
+      position: 'absolute', bottom: 0, left: 0, right: 0,
+      backgroundColor: 'rgba(0,0,0,0.6)', top: 0,
+      justifyContent: 'flex-end',
+    }}>
+      {/* Dismiss backdrop */}
+      <TouchableOpacity
+        style={{ flex: 1 }}
+        activeOpacity={1}
+        onPress={onCancel}
+      />
+
+      <Animated.View style={{
+        transform: [{ translateY }],
+        backgroundColor: '#0D0D0D',
+        borderTopLeftRadius: 28, borderTopRightRadius: 28,
+        borderWidth: 1, borderColor: '#1C1C1C',
+        padding: 28, paddingBottom: 48,
+      }}>
+        {/* Handle */}
+        <View style={{
+          width: 36, height: 4, borderRadius: 2,
+          backgroundColor: '#2A2A2A', alignSelf: 'center', marginBottom: 24,
+        }} />
+
+        <Text style={{
+          color: '#666', fontSize: 9, fontWeight: '800',
+          letterSpacing: 2, marginBottom: 6,
+        }}>
+          RESERVING SLOT
+        </Text>
+        <Text style={{
+          color: '#FFF', fontSize: 22, fontWeight: '900',
+          letterSpacing: -0.5, marginBottom: 4,
+        }}>
+          {slotId}
+        </Text>
+        <Text style={{ color: '#444', fontSize: 13, marginBottom: 24 }}>
+          How long do you plan to park? We'll remind you if you leave early.
+        </Text>
+
+        {DURATION_OPTIONS.map((opt) => (
+          <TouchableOpacity
+            key={opt.minutes}
+            onPress={() => onConfirm(opt.minutes)}
+            style={{
+              flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+              paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#111',
+            }}
+          >
+            <Text style={{ color: '#FFF', fontSize: 15, fontWeight: '700' }}>
+              {opt.label}
+            </Text>
+            <Ionicons name="chevron-forward" size={16} color="#333" />
+          </TouchableOpacity>
+        ))}
+
+        <TouchableOpacity onPress={onCancel} style={{ marginTop: 20, alignItems: 'center' }}>
+          <Text style={{ color: '#444', fontSize: 13, fontWeight: '700' }}>Cancel</Text>
+        </TouchableOpacity>
+      </Animated.View>
+    </View>
+  );
+};
+
 /* ── Main ────────────────────────────────────────────────── */
 export default function Slots() {
   const router = useRouter();
-  const [activeZone, setActiveZone] = useState<'CP' | 'MT'>('CP');
-  const [vehicleType, setVehicleType] = useState<'2W' | '4W'>('2W');
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [slots, setSlots] = useState<Slot[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [activeZone, setActiveZone]       = useState<'CP' | 'MT'>('CP');
+  const [vehicleType, setVehicleType]     = useState<'2W' | '4W'>('2W');
+  const [selectedSlot, setSelectedSlot]   = useState<string | null>(null);
+  const [slots, setSlots]                 = useState<Slot[]>([]);
+  const [loading, setLoading]             = useState(true);
   const [hasExistingBooking, setHasExistingBooking] = useState(false);
+  const [showDurationPicker, setShowDurationPicker] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      AsyncStorage.getItem('activeSlot').then((s) => setHasExistingBooking(!!s));
+      AsyncStorage.getItem(STORAGE_KEYS.ACTIVE_SLOT).then((s) => setHasExistingBooking(!!s));
       setSelectedSlot(null);
     }, [])
   );
 
   useEffect(() => {
-    const unsubscribe = onValue(ref(database, 'parking/slots'), (snap) => {
-      if (snap.exists()) {
-        const data = snap.val();
-        const loaded: Slot[] = Object.keys(data).map((key) => ({
-          id: key,
-          zone: data[key].zone,
-          type: data[key].type,
-          isOccupied: data[key].isOccupied ?? false,
-          row: data[key].row,
-        }));
-        console.log('✅ Slots loaded:', loaded.length);
-        console.log('Sample:', loaded[0]);
-        setSlots(loaded);
-      } else {
-        console.log('❌ No slots found at parking/slots');
+    const unsubscribe = onValue(
+      ref(database, 'parking/slots'),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.val();
+          const loaded: Slot[] = Object.keys(data).map((key) => ({
+            id:         key,
+            zone:       data[key].zone,
+            type:       data[key].type,
+            isOccupied: data[key].isOccupied ?? false,
+            row:        data[key].row,
+          }));
+          setSlots(loaded);
+        } else {
+          setSlots([]);
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error('[Slots] Firebase read failed:', error);
         setSlots([]);
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
     return () => unsubscribe();
   }, []);
 
-  const executeBooking = async () => {
+  // ── Called after user picks a duration ──────────────────────────────────────
+  const executeBooking = async (durationMinutes: number) => {
+    if (!selectedSlot) return;
+    setShowDurationPicker(false);
+
     try {
       await update(ref(database, `parking/slots/${selectedSlot}`), { isOccupied: true });
-      await AsyncStorage.setItem('activeSlot', selectedSlot!);
-      Alert.alert('Confirmed', 'Parking reserved!');
-      router.replace('/(tabs)/dashboard');
+
+      // Store slot info + booking timestamp + preferred duration
+      await AsyncStorage.multiSet([
+        [STORAGE_KEYS.ACTIVE_SLOT,      selectedSlot],
+        [STORAGE_KEYS.SLOT_BOOKED_AT,   String(Date.now())],
+        [STORAGE_KEYS.PARKING_DURATION, String(durationMinutes)],
+      ]);
+
+      Alert.alert(
+        'Slot Reserved! 🎉',
+        `${selectedSlot} is yours. We'll notify you if you leave campus before your time is up.`,
+        [{ text: 'Got it', onPress: () => router.replace('/(tabs)/dashboard') }]
+      );
     } catch {
-      Alert.alert('Error', 'Booking failed.');
+      Alert.alert('Error', 'Booking failed. Please try again.');
     }
+  };
+
+  // ── Tap Reserve → open duration picker ──────────────────────────────────────
+  const handleReserveTap = () => {
+    if (!selectedSlot) return;
+    setShowDurationPicker(true);
   };
 
   const zoneSlots = slots.filter((s) => s.zone === activeZone && s.type === vehicleType);
 
   const rows = zoneSlots.reduce<Record<string, Slot[]>>((acc, s) => {
-    const r = s.row ?? s.id.charAt(s.id.indexOf('-') + 1); // fallback
+    const r = s.row ?? s.id.charAt(s.id.indexOf('-') + 1);
     acc[r] = acc[r] ? [...acc[r], s] : [s];
     return acc;
   }, {});
 
-  const freeCount = zoneSlots.filter((s) => !s.isOccupied).length;
+  const freeCount  = zoneSlots.filter((s) => !s.isOccupied).length;
   const totalCount = zoneSlots.length;
-  const cpFree = slots.filter((s) => s.zone === 'CP' && !s.isOccupied).length;
-  const mtFree = slots.filter((s) => s.zone === 'MT' && !s.isOccupied).length;
+  const cpFree     = slots.filter((s) => s.zone === 'CP' && !s.isOccupied).length;
+  const mtFree     = slots.filter((s) => s.zone === 'MT' && !s.isOccupied).length;
 
   if (loading)
     return (
@@ -209,7 +335,7 @@ export default function Slots() {
           <FadeIn delay={60}>
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
               {(['CP', 'MT'] as const).map((zone) => {
-                const free = zone === 'CP' ? cpFree : mtFree;
+                const free     = zone === 'CP' ? cpFree : mtFree;
                 const isActive = activeZone === zone;
                 return (
                   <TouchableOpacity
@@ -320,7 +446,6 @@ export default function Slots() {
                   <Text style={{ color: '#2A2A2A', fontSize: 13, fontWeight: '700', marginTop: 14 }}>
                     No {vehicleType} slots in this zone
                   </Text>
-                  {/* Debug: show raw count */}
                   <Text style={{ color: '#1A1A1A', fontSize: 10, marginTop: 6 }}>
                     Total loaded: {slots.length} slots
                   </Text>
@@ -343,16 +468,11 @@ export default function Slots() {
             </View>
           )}
 
-          {/* ── CTA ── */}
+          {/* ── Reserve CTA → opens duration picker ── */}
           {selectedSlot && (
             <View style={{ position: 'absolute', bottom: 100, left: 20, right: 20 }}>
               <TouchableOpacity
-                onPress={() =>
-                  Alert.alert('Reserve Slot', `Confirm ${selectedSlot}?`, [
-                    { text: 'Cancel' },
-                    { text: 'Reserve', onPress: executeBooking },
-                  ])
-                }
+                onPress={handleReserveTap}
                 style={{
                   backgroundColor: '#FFF', paddingVertical: 17, borderRadius: 16,
                   alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 10,
@@ -369,6 +489,14 @@ export default function Slots() {
           )}
         </>
       )}
+
+      {/* ── Duration picker sheet (rendered over everything) ── */}
+      <DurationPicker
+        visible={showDurationPicker}
+        slotId={selectedSlot ?? ''}
+        onConfirm={(mins) => executeBooking(mins)}
+        onCancel={() => setShowDurationPicker(false)}
+      />
     </View>
   );
 }

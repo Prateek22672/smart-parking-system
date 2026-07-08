@@ -1,0 +1,234 @@
+{
+  "parking": {
+    "slots": {
+      "CP-A1": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A2": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A3": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A4": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A5": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A6": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A7": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-A8": {
+        "zone": "CP",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "CP-B1": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-B2": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-B3": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-B4": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-B5": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-B6": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-B7": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "CP-C1": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "CP-C2": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "CP-C3": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "CP-C4": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "CP-C5": {
+        "zone": "CP",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "MT-A1": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A2": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A3": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A4": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A5": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A6": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A7": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-A8": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "A"
+      },
+      "MT-B1": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "MT-B2": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "MT-B3": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "MT-B4": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "MT-B5": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "MT-B6": {
+        "zone": "MT",
+        "type": "2W",
+        "isOccupied": false,
+        "row": "B"
+      },
+      "MT-C1": {
+        "zone": "MT",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "MT-C2": {
+        "zone": "MT",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "MT-C3": {
+        "zone": "MT",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      },
+      "MT-C4": {
+        "zone": "MT",
+        "type": "4W",
+        "isOccupied": false,
+        "row": "C"
+      }
+    }
+  }
+}
